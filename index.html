@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Gabriela 💖</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:black;overflow:hidden;color:white}
+
+/* ===== ESCENA / CÁMARA ===== */
+#escena{
+  position:fixed;
+  inset:0;
+  transform-origin:center;
+  transition:transform 1.5s ease;
+}
+
+/* ===== CANVAS ===== */
+canvas{position:fixed;inset:0}
+
+/* ===== CONTENIDO INICIAL ===== */
+#contenido{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  gap:50px;z-index:10;
+  transition:opacity 1.5s ease;
+}
+
+h1{text-align:center;font-size:clamp(40px,7vw,80px);text-shadow:0 0 20px white}
+
+.botones{display:flex;gap:80px}
+
+button{
+  padding:18px 48px;font-size:26px;
+  border:none;border-radius:50px;
+  background:#ff4fa3;color:white;
+  cursor:pointer;
+  box-shadow:0 0 25px rgba(255,105,180,.8);
+}
+
+/* NO ESCURRIDIZO */
+#no{position:relative;transition:transform .25s ease}
+
+/* ===== TEXTOS ===== */
+.texto{
+  position:fixed;top:-20%;left:50%;
+  transform:translateX(-50%);
+  font-size:clamp(32px,6vw,64px);
+  opacity:0;text-shadow:0 0 20px white;
+}
+
+/* ===== PLANETA ===== */
+#planeta{
+  position:absolute;
+  width:280px;height:280px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#ffd6ff,#6b1cff);
+  box-shadow:0 0 100px rgba(170,100,255,1);
+  left:50%;top:120%;
+  transform:translate(-50%,-50%);
+  display:none;
+}
+
+/* ARO SATURNO */
+#aro{
+  position:absolute;
+  width:520px;height:160px;
+  border:3px solid rgba(255,255,255,.45);
+  border-radius:50%;
+  transform:translate(-50%,-50%) rotateX(70deg);
+  left:50%;top:50%;
+  box-shadow:0 0 40px rgba(255,255,255,.6);
+  display:none;
+}
+
+/* ===== ORBITAS ===== */
+.orbita{
+  position:absolute;
+  left:50%;top:50%;
+  white-space:nowrap;
+  font-size:20px;
+  text-shadow:0 0 12px white;
+  pointer-events:none;
+}
+
+/* ===== MENSAJE FINAL ===== */
+#final{
+  display:none;
+  position:fixed;inset:0;
+  align-items:center;justify-content:center;
+  font-size:clamp(40px,8vw,90px);
+  text-shadow:0 0 30px white;
+  z-index:20;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="estrellas"></canvas>
+<canvas id="aurora"></canvas>
+
+<div id="escena">
+  <div id="planeta"></div>
+  <div id="aro"></div>
+</div>
+
+<div id="contenido">
+  <h1>Gabriela 💖<br>¿Quieres estar conmigo?</h1>
+  <div class="botones">
+    <button id="si">SÍ 💘</button>
+    <button id="no">NO 💔</button>
+  </div>
+</div>
+
+<div id="final">Te quiero mucho &lt;3</div>
+
+<audio id="musica">
+  <source src="data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCA..." type="audio/mp3">
+</audio>
+
+<script>
+/* ================= BOTÓN NO ================= */
+const btnNo=document.getElementById("no");
+function moverNo(){
+  btnNo.style.transform=`translate(${Math.random()*200-100}px,${Math.random()*120-60}px)`;
+}
+btnNo.onmouseenter=moverNo;
+btnNo.onmousedown=moverNo;
+
+/* ================= ESTRELLAS ================= */
+const est=document.getElementById("estrellas");
+const ect=est.getContext("2d");
+const aur=document.getElementById("aurora");
+const act=aur.getContext("2d");
+
+function resize(){
+  est.width=aur.width=innerWidth;
+  est.height=aur.height=innerHeight;
+}
+resize(); onresize=resize;
+
+let stars=[...Array(200)].map(()=>({x:Math.random()*est.width,y:Math.random()*est.height,s:Math.random()*2+0.5}));
+let starsOn=false;
+
+function animStars(){
+  if(!starsOn) return;
+  ect.clearRect(0,0,est.width,est.height);
+  ect.fillStyle="white";
+  stars.forEach(e=>{
+    e.y+=e.s;
+    if(e.y>est.height){e.y=0;e.x=Math.random()*est.width}
+    ect.fillRect(e.x,e.y,e.s,e.s);
+  });
+  requestAnimationFrame(animStars);
+}
+
+/* ================= AURORA ================= */
+let auroraOn=false;
+function animAurora(){
+  if(!auroraOn) return;
+  act.clearRect(0,0,aur.width,aur.height);
+  const g=act.createLinearGradient(0,0,aur.width,aur.height);
+  g.addColorStop(0,"rgba(0,255,180,.25)");
+  g.addColorStop(.5,"rgba(140,100,255,.3)");
+  g.addColorStop(1,"rgba(0,100,255,.25)");
+  act.fillStyle=g;
+  act.fillRect(0,0,aur.width,aur.height);
+  requestAnimationFrame(animAurora);
+}
+
+/* ================= TEXTOS ================= */
+const textos=[
+"Motivos por las cuáles quiero estar contigo",
+"Eres preciosa ✨","Tu sonrisa enamora 💕","Iluminas mi mundo 🌟",
+"Eres única 💖","Me haces feliz 😊","Eres mi paz 🌙",
+"Mi lugar favorito eres tú 🌍","Contigo todo es mejor 💫"
+];
+
+function texto(txt,d){
+  return new Promise(r=>{
+    const t=document.createElement("div");
+    t.className="texto";t.textContent=txt;
+    document.body.appendChild(t);
+    t.animate([
+      {top:"-20%",opacity:0},
+      {top:"40%",opacity:1},
+      {top:"40%",opacity:1},
+      {top:"110%",opacity:0}
+    ],{duration:d,easing:"ease-in-out"});
+    setTimeout(()=>{t.remove();r()},d);
+  });
+}
+
+/* ================= PLANETA ================= */
+function mostrarPlaneta(){
+  const p=planeta,a=aro;
+  p.style.display=a.style.display="block";
+
+  p.animate([{top:"120%"},{top:"50%"}],{duration:10000,fill:"forwards"});
+  a.animate([{top:"120%"},{top:"50%"}],{duration:10000,fill:"forwards"});
+
+  auroraOn=true; animAurora();
+  setTimeout(crearOrbitas,10000);
+  setTimeout(finalEscena,30000);
+}
+
+/* ================= ORBITAS ================= */
+const orbitasTextos={
+  derecha:["Eres increíble ✨","Me encantas 💖","Siempre tú"],
+  izquierda:["Mi estrella 🌟","Mi alegría 😊","Mi amor 💕"],
+  arriba:["Gabriela 💘","Mi universo 🌌","Mi todo ♾️"],
+  abajo:["Contigo siempre 💫","Te elijo ❤️","Por siempre"]
+};
+
+function crearOrbitas(){
+  Object.entries(orbitasTextos).forEach(([pos,arr],i)=>{
+    arr.forEach((txt,j)=>{
+      const o=document.createElement("div");
+      o.className="orbita";
+      o.textContent=txt;
+      escena.appendChild(o);
+      let ang=j*120;
+      setInterval(()=>{
+        ang+=pos==="izquierda"||pos==="abajo"?-0.25:0.25;
+        const r=200+i*40;
+        const x=Math.cos(ang*Math.PI/180)*r;
+        const y=Math.sin(ang*Math.PI/180)*r;
+        o.style.transform=`translate(${x}px,${y}px)`;
+      },16);
+    });
+  });
+}
+
+/* ================= CÁMARA ================= */
+let scale=1,x=0,y=0,drag=false,sx,sy;
+escena.onmousedown=e=>{drag=true;sx=e.clientX;sy=e.clientY};
+onmouseup=()=>drag=false;
+onmousemove=e=>{
+  if(drag){
+    x+=e.clientX-sx;y+=e.clientY-sy;
+    sx=e.clientX;sy=e.clientY;
+    escena.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
+  }
+};
+onwheel=e=>{
+  scale+=e.deltaY*-0.001;
+  scale=Math.min(Math.max(.7,scale),2);
+  escena.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
+};
+
+/* ================= FINAL ================= */
+function finalEscena(){
+  x=0;y=0;scale=1;
+  escena.style.transform="translate(0,0) scale(1)";
+
+  escena.animate([{top:"0%"},{top:"-150%"}],{duration:7000,fill:"forwards"});
+  auroraOn=false;
+  starsOn=false;
+
+  setTimeout(()=>document.getElementById("final").style.display="flex",7000);
+}
+
+/* ================= INICIO ================= */
+si.onclick=async()=>{
+  contenido.style.opacity=0;
+  musica.play();
+  starsOn=true; animStars();
+
+  await texto(textos[0],4000);
+  for(let i=1;i<textos.length;i++) await texto(textos[i],2000);
+
+  mostrarPlaneta();
+};
+</script>
+
+</body>
+</html>
